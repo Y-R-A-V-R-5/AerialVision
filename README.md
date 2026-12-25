@@ -113,10 +113,10 @@ RTX 50-series cards need a newer PyTorch build than 2.5.1. Change the two PyTorc
 [VisDrone-Dataset](https://github.com/VisDrone/VisDrone-Dataset), task 4 (multi-object tracking). Download the **train**, **val** and **test-dev** MOT archives from the links there and extract them to:
 
 ```text
-data/raw/VisDrone-MOT/
-├── VisDrone2019-MOT-train/     sequences/<name>/0000001.jpg ...   annotations/<name>.txt
-├── VisDrone2019-MOT-val/       sequences/  annotations/
-└── VisDrone2019-MOT-test-dev/  sequences/  annotations/
+data/
+├── train/     sequences/<name>/0000001.jpg ...   annotations/<name>.txt
+├── val/       sequences/  annotations/
+└── test/  sequences/  annotations/
 ```
 
 Annotation columns: `frame, target_id, left, top, width, height, score, category, truncation, occlusion`.
