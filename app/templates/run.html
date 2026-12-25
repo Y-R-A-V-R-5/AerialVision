@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Run {{ row.run_id }}{% endblock %}
+{% block body %}
+<h1>Run {{ row.run_id }}</h1>
+{% if row.status == "completed" %}
+<div class="panel result"><video controls preload="metadata" src="/api/v1/results/{{ row.run_id }}"></video></div>
+<p><a href="/api/v1/results/{{ row.run_id }}" download>Download annotated MP4</a></p>
+<div class="flow"><div><b>{{ row.frames }}</b>frames</div><div><b>{{ row.unique_tracks }}</b>unique tracks</div><div><b>{{ row.fps }}</b>average FPS</div><div><b>{{ row.latency_ms }} ms</b>detect and track per frame</div></div>
+<div class="chips">{% for name, n in row.class_counts.items() %}<span>{{ name }}: {{ n }}</span>{% endfor %}</div>
+{% else %}<p class="error">{{ row.get("error", row.status) }}</p>{% endif %}
+<section class="panel"><h2>Record</h2><div class="scroll"><table>{% for k, v in row.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table></div></section>
+{% endblock %}

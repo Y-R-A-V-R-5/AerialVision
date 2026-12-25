@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Track{% endblock %}
+{% block body %}
+<h1>Aerial object tracking</h1>
+<p class="lead">Upload drone footage to detect, classify and follow objects with persistent IDs.</p>
+<div class="panel">
+  {% if not ready %}<p class="error">No trained model yet. Run <code>python -m src.main</code> first.</p>{% endif %}
+  <form id="track">
+    <label class="drop"><b>Drop one MP4/AVI video, or all JPG/PNG frames of a sequence</b><br><br>
+      <input type="file" name="files" accept=".mp4,.avi,.jpg,.jpeg,.png" multiple required></label>
+    <label>Minimum confidence <input type="number" name="conf" value="{{ conf }}" min="0.001" max="1" step="any"></label>
+    <label>Tracker <select name="tracker"><option value="">Configured ({{ tracker.tracker_type }})</option>
+      {% for t in trackers %}<option>{{ t }}</option>{% endfor %}</select></label>
+    <label>Track buffer (frames) <input type="number" name="track_buffer" value="{{ tracker.track_buffer }}" min="1" max="600"></label>
+    <label>Match threshold <input type="number" name="match_thresh" value="{{ tracker.match_thresh }}" min="0.1" max="1" step="any"></label>
+    <button class="primary" {% if not ready %}disabled{% endif %}>Track objects</button>
+    <progress class="wide" hidden></progress><p class="status" aria-live="polite"></p>
+  </form>
+</div>
+{% endblock %}

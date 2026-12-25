@@ -1,0 +1,8 @@
+title: AerialVision
+api_url: http://localhost:8000
+max_upload_mb: 500
+video_extensions: [.mp4, .avi]
+default_fps: 30
+trail_length: 30
+predictions_dir: artifacts/predictions
+history_file: artifacts/inference_history/runs.jsonl

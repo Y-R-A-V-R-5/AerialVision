@@ -1,0 +1,26 @@
+services:
+  trainer:
+    build: .
+    shm_size: 8gb
+    volumes:
+      - ./data:/app/data
+      - ./artifacts:/app/artifacts
+      - ./configs:/app/configs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+  api:
+    build: .
+    entrypoint: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    command: []
+    ports: ["127.0.0.1:8000:8000"]
+    environment: [AERIAL_API_KEY]
+    volumes: ["./artifacts:/app/artifacts", "./configs:/app/configs", "./data:/app/data"]
+    deploy:
+      resources:
+        reservations:
+          devices: [{driver: nvidia, count: all, capabilities: [gpu]}]

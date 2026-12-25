@@ -1,0 +1,20 @@
+tuning:                      # short trials on a data fraction
+  epochs: 8
+  fraction: 0.25
+  latency_weight: 0.002      # score = mAP50-95 - weight * inference_ms
+  trials:
+    - {weights: yolo11n.pt, imgsz: 960, lr0: 0.01}
+    - {weights: yolo11s.pt, imgsz: 768, lr0: 0.01}
+    - {weights: yolo11s.pt, imgsz: 960, lr0: 0.005}
+compression:
+  variants:
+    onnx_fp32: {format: onnx}
+    onnx_fp16: {format: onnx, half: true}             # export needs a GPU
+    openvino_int8: {format: openvino, int8: true}     # runs on CPU
+benchmark:
+  images: 100
+  warmup: 10
+  max_map_drop: 0.02         # allowed absolute mAP50-95 loss against PyTorch
+trackers:
+  bytetrack: {tracker_type: bytetrack, track_high_thresh: 0.25, track_low_thresh: 0.1, new_track_thresh: 0.25, track_buffer: 30, match_thresh: 0.8, fuse_score: true}
+  botsort_gmc: {tracker_type: botsort, track_high_thresh: 0.25, track_low_thresh: 0.1, new_track_thresh: 0.25, track_buffer: 30, match_thresh: 0.8, fuse_score: true, gmc_method: sparseOptFlow, proximity_thresh: 0.5, appearance_thresh: 0.25, with_reid: false}

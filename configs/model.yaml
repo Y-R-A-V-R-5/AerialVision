@@ -1,0 +1,16 @@
+weights: yolo11s.pt
+device: auto
+output_dir: artifacts/checkpoints
+run_name: visdrone_yolo
+production_dir: artifacts/models/production
+mlflow_uri: sqlite:///artifacts/mlflow.db
+train:
+  imgsz: 960
+  batch: 8          # lower this if CUDA runs out of memory
+  epochs: 50
+  lr0: 0.01
+  optimizer: SGD
+  weight_decay: 0.0005
+  workers: 4
+  patience: 15
+  seed: 42

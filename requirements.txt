@@ -1,0 +1,5 @@
+-r src/requirements.txt
+-r app/requirements.txt
+# tests
+pytest==8.3.4
+httpx==0.28.1

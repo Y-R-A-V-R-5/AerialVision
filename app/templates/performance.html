@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import table %}
+{% block title %}Performance{% endblock %}
+{% macro num(v) %}{{ "%.4f"|format(v) if v is number else "unavailable" }}{% endmacro %}
+{% block body %}
+<h1>Performance</h1>
+<p class="lead">Only results produced by evaluation runs on this machine are shown.</p>
+<div class="tabs"><a href="#detection">Detection</a><a href="#tracking">Tracking</a><a href="#speed">Speed</a><a href="#plots">Plots</a></div>
+<section class="panel" id="detection"><h2>Detection metrics</h2>
+{% for split in ["val", "test"] %}{% set r = reports.get("detection_" ~ split) %}<h3>{{ "Validation" if split == "val" else "Test" }}</h3>
+{% if r %}<div class="flow">{% for key, label in [("precision","Precision"),("recall","Recall"),("f1_of_means","F1"),("mAP50","mAP@0.5"),("mAP50_95","mAP@0.5:0.95")] %}<div class="tile"><b>{{ num(r[key]) }}</b>{{ label }}</div>{% endfor %}</div>
+<div class="scroll"><table><tr><th>Class</th><th>Precision</th><th>Recall</th><th>mAP@0.5</th><th>mAP@0.5:0.95</th></tr>{% for name, c in r.per_class.items() %}<tr><td>{{ name }}</td><td>{{ num(c.precision) }}</td><td>{{ num(c.recall) }}</td><td>{{ num(c.mAP50) }}</td><td>{{ num(c.mAP50_95) }}</td></tr>{% endfor %}</table></div>
+{% else %}<div class="empty">Not evaluated. <code>python -m src.main eval-det --split {{ split }}</code></div>{% endif %}{% endfor %}
+</section>
+<section class="panel" id="tracking"><h2>Tracking metrics</h2>
+{% for split in ["val", "test"] %}{% set r = reports.get("tracking_" ~ split) %}<h3>{{ "Validation" if split == "val" else "Test" }}</h3>
+{% if r %}<div class="flow">{% for key, label in [("mota","MOTA"),("motp","MOTP (IoU distance)"),("idf1","IDF1"),("num_switches","ID switches"),("num_false_positives","False positives"),("num_misses","False negatives"),("mostly_tracked","Mostly tracked"),("mostly_lost","Mostly lost"),("num_fragmentations","Fragmentations")] %}<div class="tile"><b>{{ num(r.overall[key]) if key in ["mota","motp","idf1"] else (r.overall[key]|int if r.overall[key] is not none else "unavailable") }}</b>{{ label }}</div>{% endfor %}</div>
+<p><small>py-motmetrics, not the official VisDrone toolkit.</small></p>
+{% else %}<div class="empty">Not evaluated. <code>python -m src.main eval-track --split {{ split }}</code></div>{% endif %}{% endfor %}
+</section>
+<section class="panel" id="speed"><h2>Speed benchmark</h2>
+{% if reports.get("benchmark") %}{{ table(reports.benchmark) }}{% else %}<div class="empty">Not measured. <code>python -m src.main compress benchmark</code></div>{% endif %}
+</section>
+<section class="panel" id="plots"><h2>Curves and confusion matrix</h2>
+<div class="plots">{% for p in plots %}<figure><figcaption>{{ p.title }}</figcaption><button type="button" class="zoomable" data-title="{{ p.title }}" aria-label="Zoom {{ p.title }}"><img src="/plots/{{ p.file }}" alt="{{ p.title }}" loading="lazy"></button></figure>{% else %}<p>No plots yet.</p>{% endfor %}</div>
+</section>
+<dialog id="zoom"><header><strong></strong><button type="button" data-zoom="out" aria-label="Zoom out">−</button><button type="button" data-zoom="reset">Reset</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button><button type="button" data-zoom="close">Close</button></header><div class="stage"></div></dialog>
+{% endblock %}

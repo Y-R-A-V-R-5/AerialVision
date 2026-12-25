@@ -1,0 +1,15 @@
+conf: 0.1           # kept low: ByteTrack uses low-score boxes
+iou: 0.7
+imgsz: 960
+max_det: 1000
+eval_dir: artifacts/evaluations
+eval_classes: [pedestrian, car, van, truck, bus]
+match_iou: 0.5
+tracker:
+  tracker_type: bytetrack
+  track_high_thresh: 0.25
+  track_low_thresh: 0.1
+  new_track_thresh: 0.25
+  track_buffer: 30
+  match_thresh: 0.8
+  fuse_score: true

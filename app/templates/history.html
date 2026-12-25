@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block body %}
+<h1>Inference history</h1>
+<section class="panel"><h2>Runs ({{ total }})</h2>
+{% if rows %}<div class="scroll"><table><tr><th>Run</th><th>Time (UTC)</th><th>Input</th><th>Model</th><th>Version</th><th>Frames</th><th>Seconds</th><th>FPS</th><th>ms</th><th>Tracked boxes</th><th>Unique tracks</th><th>Status</th></tr>
+{% for r in rows %}<tr><td><a href="/history/{{ r.run_id }}">{{ r.run_id }}</a></td><td>{{ r.timestamp[:19].replace("T", " ") }}</td><td>{{ r.input }}</td><td>{{ r.get("model", "–") }}</td><td>{{ r.get("model_version", "–") }}</td><td>{{ r.get("frames", "–") }}</td><td>{{ r.get("seconds", "–") }}</td><td>{{ r.get("fps", "–") }}</td><td>{{ r.get("latency_ms", "–") }}</td><td>{{ r.get("tracked_boxes", "–") }}</td><td>{{ r.get("unique_tracks", "–") }}</td><td class="{{ 'better' if r.status == 'completed' else 'worse' }}">{{ r.status }}</td></tr>{% endfor %}
+</table></div>{% else %}<div class="empty">No runs yet. <a href="/">Track a video</a></div>{% endif %}
+<p>{% if page_no > 1 %}<a href="?page={{ page_no - 1 }}">Newer</a>{% endif %} Page {{ page_no }} of {{ pages }} {% if page_no < pages %}<a href="?page={{ page_no + 1 }}">Older</a>{% endif %}</p>
+</section>
+{% endblock %}

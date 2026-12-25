@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AerialVision: {% block title %}{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css?v={{ asset_version }}">
+  <script>
+    let saved; try { saved = localStorage.getItem("theme"); } catch {}
+    document.documentElement.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  </script>
+</head>
+<body>
+  <header class="top">
+    <nav>
+      <span class="brand">AerialVision</span>
+      {% for href, label in [("/", "Track"), ("/overview", "Overview"), ("/dataset", "Dataset"), ("/architecture", "Architecture"), ("/performance", "Performance"), ("/history", "History")] %}
+      <a href="{{ href }}" {% if request.url.path == href or (href != "/" and request.url.path.startswith(href)) %}aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+      <span class="tools">{{ "model " ~ card.version if card else ("model trained, not released" if ready else "no model yet") }}
+        <button type="button" id="theme" class="switch" role="switch" aria-checked="false" aria-label="Dark mode">
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M19.8 4.2l-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>
+          <span class="knob"></span>
+        </button>
+      </span>
+    </nav>
+    <div class="tape"></div>
+  </header>
+  <main>{% block body %}{% endblock %}</main>
+  <script src="/static/ui.js?v={{ asset_version }}" defer></script>
+  <script src="/static/zoom.js?v={{ asset_version }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{% macro table(rows) %}
+{% if rows %}
+<div class="scroll"><table>
+  <tr>{% for key in rows[0] %}<th>{{ key }}</th>{% endfor %}</tr>
+  {% for row in rows %}
+  <tr {% if row.get("is_champion") %}class="champion"{% endif %}>
+    {% for value in row.values() %}<td>{{ value if value is not none else "–" }}</td>{% endfor %}
+  </tr>
+  {% endfor %}
+</table></div>
+{% else %}<p>No data.</p>{% endif %}
+{% endmacro %}

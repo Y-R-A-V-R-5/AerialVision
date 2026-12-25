@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import table %}
+{% block title %}Dataset{% endblock %}
+{% block body %}
+<h1>Dataset explorer</h1>
+<div class="tabs"><a href="#splits">Splits</a><a href="#classes">Classes</a><a href="#samples">Samples</a><a href="#sequences">Sequences</a><a href="#issues">Issues</a></div>
+<section class="panel" id="splits"><h2>Split statistics</h2>
+<div class="flow">{% for split, rows in ds.manifest|groupby("split") %}<div><b>{{ rows|length }}</b>{{ split }} sequences, {{ "{:,}".format(rows|sum(attribute="frames")) }} frames</div>{% else %}<p>No statistics yet. Run <code>python -m src.main validate</code>.</p>{% endfor %}</div>
+</section>
+<section class="panel" id="classes"><h2>Boxes per class</h2>
+{% for split, counts in ds.counts.items() %}<h3>{{ split }}</h3>
+<table class="bars">{% set top = counts.values()|max if counts else 1 %}{% for name, n in counts.items() %}<tr><th>{{ name }}</th><td><progress max="{{ top }}" value="{{ n }}"></progress></td><td>{{ "{:,}".format(n|int) }}</td></tr>{% endfor %}</table>
+{% else %}<p>No class counts yet.</p>{% endfor %}
+</section>
+<section class="panel" id="samples"><h2>Ground-truth boxes and track IDs</h2>
+<div class="gallery">{% for name in samples %}<figure><img src="/samples/{{ name }}" alt="Annotated frame {{ name }}" loading="lazy"><figcaption>{{ name }}</figcaption></figure>{% else %}<p>No samples yet. Run <code>python -m src.main analyze</code>.</p>{% endfor %}</div>
+</section>
+<section class="panel" id="sequences"><h2>Sequences</h2>{{ table(ds.manifest) }}</section>
+<section class="panel" id="issues"><h2>Integrity issues</h2>
+{% if ds.issues %}<ul>{% for i in ds.issues %}<li>{{ i }}</li>{% endfor %}</ul>{% else %}<p>{{ "No issues recorded." if ds.manifest else "Validation has not been run." }}</p>{% endif %}</section>
+{% endblock %}

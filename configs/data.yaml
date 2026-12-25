@@ -1,0 +1,11 @@
+root: data
+splits:            # official sequence-level partitions
+  train: VisDrone2019-MOT-train
+  val: VisDrone2019-MOT-val
+  test: VisDrone2019-MOT-test-dev
+processed: data/processed
+image_extensions: [.jpg, .png]
+frame_stride: {train: 5, val: 1, test: 1}   # thin near-duplicate training frames
+mask_ignored: true # grey out ignored regions (category 0) in exported images
+# VisDrone category id -> name. 0 (ignored region) and 11 (others) are excluded.
+classes: {1: pedestrian, 2: people, 3: bicycle, 4: car, 5: van, 6: truck, 7: tricycle, 8: awning-tricycle, 9: bus, 10: motor}

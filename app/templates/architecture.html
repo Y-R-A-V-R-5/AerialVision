@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Architecture{% endblock %}
+{% macro settings(values) %}<div class="scroll"><table><tr><th>Setting</th><th>Value</th></tr>{% for k, v in values.items() %}<tr><th><code>{{ k }}</code></th><td>{{ v }}</td></tr>{% endfor %}</table></div>{% endmacro %}
+{% block body %}
+<h1>Model architecture</h1>
+<div class="tabs"><a href="#detector">Detector</a><a href="#tracker">ByteTrack</a><a href="#training">Training</a></div>
+<section class="panel" id="detector"><h2>YOLO detector</h2>
+<div class="pipeline"><div><b>Input</b>{{ pipe.imgsz }} px</div><div><b>Backbone</b>extracts features</div><div><b>Neck</b>fuses scales</div><div><b>Head</b>boxes and classes</div></div>
+{% if card %}<div class="flow"><div><b>{{ card.version }}</b>version</div><div><b>{{ "{:,}".format(card.total_params) }}</b>parameters</div><div><b>{{ card.released[:10] }}</b>released</div></div>
+<details><summary>All layers</summary><div class="scroll"><table><tr><th>#</th><th>Type</th><th>Parameters</th></tr>{% for x in card.layers %}<tr><td>{{ x.index }}</td><td>{{ x.type }}</td><td>{{ "{:,}".format(x.params) }}</td></tr>{% endfor %}</table></div></details>
+<p><small>SHA-256: {{ card.sha256 }}</small></p>{% else %}<p>Layer details appear after <code>python -m src.main release</code>.</p>{% endif %}
+</section>
+<section class="panel" id="tracker"><h2>ByteTrack association</h2>
+<div class="pipeline"><div><b>Predict</b>Kalman filter moves tracks</div><div><b>Match 1</b>high-score boxes</div><div><b>Match 2</b>low-score boxes recover occluded tracks</div><div><b>Manage</b>start, keep or drop IDs</div></div>
+{{ settings(pipe.tracker) }}</section>
+<section class="panel" id="training"><h2>Training configuration</h2>
+{{ settings(model.train) }}
+<p>Base weights: <code>{{ model.weights }}</code>. Device: <code>{{ model.device }}</code>.</p></section>
+{% endblock %}
